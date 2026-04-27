@@ -2,6 +2,19 @@
 
 @section('page-title', 'Daily Attendance Tracking')
 
+@push('styles')
+<style>
+    @media print {
+        @page { margin: 0; }
+        body { margin: 1.6cm !important; background: white !important; }
+        .print-hide, .bottom-nav, .sidebar, .navbar, #mobileSidebarToggle { display: none !important; }
+        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        .card { border: 1px solid #eee !important; box-shadow: none !important; color: #333 !important; }
+        .card[style*="background"] { background: #f8f9fa !important; color: #1b4332 !important; border: 1px solid #1b4332 !important; }
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="card p-4 mb-4 text-center border-0 shadow-lg" style="border-radius: 24px; background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%); color: white;">
     <h4 class="fw-bold mb-1"><i class="bi bi-calendar2-check-fill me-2"></i> {{ \Carbon\Carbon::parse($today)->format('l, F j, Y') }}</h4>
@@ -39,21 +52,23 @@
                     </td>
                     <td>
                         @if($record)
-                            <span class="badge {{ $record->status == 'Present' ? 'bg-success' : ($record->status == 'Late' ? 'bg-warning' : 'bg-danger') }} bg-opacity-10 {{ $record->status == 'Present' ? 'text-success' : ($record->status == 'Late' ? 'text-warning' : 'text-danger') }} px-3 py-2 rounded-pill fw-bold border {{ $record->status == 'Present' ? 'border-success' : ($record->status == 'Late' ? 'border-warning' : 'border-danger') }}">
-                                <i class="bi bi-clock-history me-1"></i> {{ $record->status }} at {{ \Carbon\Carbon::parse($record->time_in)->format('h:i A') }}
+                            <span class="badge {{ $record->status == 'Present' ? 'bg-success' : ($record->status == 'Late' ? 'bg-warning' : 'bg-danger') }} bg-opacity-10 {{ $record->status == 'Present' ? 'text-success' : ($record->status == 'Late' ? 'text-warning' : 'text-danger') }} px-3 py-2 rounded-pill fw-bold border {{ $record->status == 'Present' ? 'border-success' : ($record->status == 'Late' ? 'border-warning' : 'border-danger') }} d-inline-flex align-items-center justify-content-center" style="min-width: 170px;">
+                                <i class="bi bi-clock-history me-2"></i> {{ $record->status }} at {{ \Carbon\Carbon::parse($record->time_in)->format('h:i A') }}
                             </span>
                         @else
-                            <span class="text-muted small italic d-flex align-items-center"><i class="bi bi-dash-circle me-1"></i> Not recorded</span>
+                            <div class="d-inline-flex align-items-center justify-content-center text-muted small italic" style="min-width: 170px;">
+                                <i class="bi bi-dash-circle me-2"></i> Not recorded
+                            </div>
                         @endif
                     </td>
                     <td class="text-end pe-4">
                         <form action="{{ route('attendance.store') }}" method="POST" class="d-inline">
                             @csrf
                             <input type="hidden" name="employee_id" value="{{ $employee->id }}">
-                            <div class="btn-group shadow-sm rounded-pill overflow-hidden">
-                                <button type="submit" name="status" value="Present" class="btn btn-sm btn-success border-0 px-4 fw-bold">Present</button>
-                                <button type="submit" name="status" value="Late" class="btn btn-sm btn-warning text-dark border-0 px-4 fw-bold">Late</button>
-                                <button type="submit" name="status" value="Absent" class="btn btn-sm btn-danger border-0 px-4 fw-bold">Absent</button>
+                            <div class="d-flex gap-2 justify-content-end">
+                                <button type="submit" name="status" value="Present" class="btn btn-sm btn-success rounded-pill px-3 fw-bold shadow-sm" style="transition: all 0.2s;">Present</button>
+                                <button type="submit" name="status" value="Late" class="btn btn-sm btn-warning text-dark rounded-pill px-3 fw-bold shadow-sm" style="transition: all 0.2s;">Late</button>
+                                <button type="submit" name="status" value="Absent" class="btn btn-sm btn-danger rounded-pill px-3 fw-bold shadow-sm" style="transition: all 0.2s;">Absent</button>
                             </div>
                         </form>
                     </td>

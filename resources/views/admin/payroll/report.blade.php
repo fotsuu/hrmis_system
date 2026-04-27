@@ -2,6 +2,22 @@
 
 @section('page-title', 'Monthly Payroll Report')
 
+@push('styles')
+<style>
+    @media print {
+        @page { margin: 0; }
+        body { margin: 1.6cm !important; background: white !important; }
+        .print-hide, .bottom-nav, .sidebar, .navbar, #mobileSidebarToggle { display: none !important; }
+        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        .text-success { color: #2d6a4f !important; }
+        .text-danger { color: #d00000 !important; }
+        .bg-light { background-color: #f8f9fa !important; }
+        .table-light { background-color: #f8f9fa !important; }
+        .card { border: none !important; box-shadow: none !important; }
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="card p-4">
     <!-- Print Header -->

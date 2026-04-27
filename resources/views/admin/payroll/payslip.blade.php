@@ -8,21 +8,26 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         @media print {
-            .no-print { display: none; }
-            body { background: white; }
-            .payslip-container { border: 2px solid #000; padding: 40px; }
+            @page { margin: 0; }
+            .no-print, .bottom-nav { display: none !important; }
+            body { background: white; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; margin: 1.6cm; }
+            .payslip-container { border: 1px solid #eee; padding: 40px; box-shadow: none; width: 100%; margin: 0; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         }
-        body { background: #f0f2f5; font-family: sans-serif; }
+        body { background: #f8faf9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         .payslip-container {
-            max-width: 800px;
+            max-width: 850px;
             margin: 50px auto;
             background: white;
-            padding: 40px;
-            box-shadow: 0 0 20px rgba(0,0,0,0.1);
-            border-radius: 10px;
+            padding: 50px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.05);
+            border-radius: 16px;
+            border-top: 8px solid #1b4332;
         }
-        .header-logo { color: #1b4332; font-weight: bold; font-size: 24px; }
-        .table-summary td { padding: 10px; }
+        .header-logo { color: #1b4332; font-weight: 800; font-size: 28px; letter-spacing: -1px; }
+        .table-summary td { padding: 12px; }
+        .text-success { color: #2d6a4f !important; }
+        .bg-light { background-color: #f8faf9 !important; }
     </style>
 </head>
 <body>

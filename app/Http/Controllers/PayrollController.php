@@ -12,7 +12,7 @@ class PayrollController extends Controller
     public function index()
     {
         $currentMonth = now()->format('Y-m');
-        $employees = Employee::with(['department', 'position'])->get();
+        $employees = Employee::with(['position'])->get();
         
         $payrollSummary = [];
         foreach ($employees as $employee) {
@@ -28,7 +28,7 @@ class PayrollController extends Controller
     public function report()
     {
         $currentMonth = now()->format('Y-m');
-            $employees = Employee::with(['department', 'position', 'deductions', 'allowances'])->get();
+            $employees = Employee::with(['position', 'deductions', 'allowances'])->get();
         
         $reportData = [];
         foreach ($employees as $employee) {
@@ -42,7 +42,7 @@ class PayrollController extends Controller
             
             $reportData[] = [
                 'name' => $employee->first_name . ' ' . $employee->last_name,
-                'department' => $employee->department->name ?? 'N/A',
+                'position' => $employee->position->position_name ?? 'N/A',
                 'basic' => $basic,
                 'allowances' => $allowances,
                 'gross' => $gross,
@@ -63,7 +63,7 @@ class PayrollController extends Controller
 
     public function payslip(Employee $employee)
     {
-        $employee->load(['department', 'position', 'deductions', 'allowances']);
+        $employee->load(['position', 'deductions', 'allowances']);
         $currentMonth = now()->format('Y-m');
         $wages = DailyWage::where('employee_id', $employee->id)
             ->where(DB::raw("DATE_FORMAT(date, '%Y-%m')"), $currentMonth)

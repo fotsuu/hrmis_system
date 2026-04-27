@@ -233,12 +233,15 @@
         @media print {
             @page {
                 size: auto;
-                margin: 10mm; /* This removes the default browser header/footer text */
+                margin: 0; /* Removing margins often hides the URL/Date footer */
             }
-            body { background: white !important; font-size: 12px; }
-            .sidebar, .navbar, .sidebar-toggle-inside, .print-hide { display: none !important; }
-            .main-content { margin-left: 0 !important; padding: 0 !important; }
-            .card { box-shadow: none !important; border: 1px solid #ddd !important; border-radius: 0 !important; }
+            body { 
+                background: white !important; 
+                margin: 1.6cm; /* Add manual margin back to the body for content safety */
+            }
+            .print-hide, .sidebar, .navbar, .bottom-nav, #mobileSidebarToggle, .sidebar-overlay { display: none !important; }
+            .main-content { margin-left: 0 !important; padding: 0 !important; width: 100% !important; }
+            .card { box-shadow: none !important; border: 1px solid #eee !important; border-radius: 8px !important; }
             .badge { border: 1px solid #000; color: #000 !important; background: transparent !important; }
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         }
@@ -343,6 +346,7 @@
             align-items: center;
         }
     </style>
+    @stack('styles')
 </head>
 <body>
     <div class="sidebar-overlay" id="sidebarOverlay"></div>

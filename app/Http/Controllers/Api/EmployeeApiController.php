@@ -45,7 +45,7 @@ class EmployeeApiController extends Controller
     public function getProfile(Request $request)
     {
         $employeeId = $request->query('employee_id');
-        $employee = Employee::with(['department', 'position', 'addresses'])->find($employeeId);
+        $employee = Employee::with(['position', 'addresses'])->find($employeeId);
 
         if ($employee) {
             return response()->json(["status" => "success", "data" => $employee]);

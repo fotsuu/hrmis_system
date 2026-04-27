@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Employee;
-use App\Models\Department;
 use App\Models\Position;
 use Illuminate\Http\Request;
 
@@ -11,15 +10,14 @@ class EmployeeController extends Controller
 {
     public function index()
     {
-        $employees = Employee::with(['department', 'position'])->latest()->get();
+        $employees = Employee::with(['position'])->latest()->get();
         return view('admin.employees.index', compact('employees'));
     }
 
     public function create()
     {
-        $departments = Department::all();
         $positions = Position::all();
-        return view('admin.employees.create', compact('departments', 'positions'));
+        return view('admin.employees.create', compact('positions'));
     }
 
     public function store(Request $request)
@@ -30,10 +28,15 @@ class EmployeeController extends Controller
             'gender' => 'required',
             'birthdate' => 'required|date',
             'email' => 'required|email|unique:employees',
-            'department_id' => 'required',
             'position_id' => 'required',
-            'status' => 'required'
+            'status' => 'required',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048'
         ]);
+
+        if ($request->hasFile('photo')) {
+            $path = $request->file('photo')->store('employees', 'public');
+            $validated['photo'] = $path;
+        }
 
         Employee::create($validated);
 
@@ -42,9 +45,8 @@ class EmployeeController extends Controller
 
     public function edit(Employee $employee)
     {
-        $departments = Department::all();
         $positions = Position::all();
-        return view('admin.employees.edit', compact('employee', 'departments', 'positions'));
+        return view('admin.employees.edit', compact('employee', 'positions'));
     }
 
     public function update(Request $request, Employee $employee)
@@ -55,10 +57,19 @@ class EmployeeController extends Controller
             'gender' => 'required',
             'birthdate' => 'required|date',
             'email' => 'required|email|unique:employees,email,' . $employee->id,
-            'department_id' => 'required',
             'position_id' => 'required',
-            'status' => 'required'
+            'status' => 'required',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048'
         ]);
+
+        if ($request->hasFile('photo')) {
+            // Delete old photo if exists
+            if ($employee->photo && \Illuminate\Support\Facades\Storage::disk('public')->exists($employee->photo)) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($employee->photo);
+            }
+            $path = $request->file('photo')->store('employees', 'public');
+            $validated['photo'] = $path;
+        }
 
         $employee->update($validated);
 

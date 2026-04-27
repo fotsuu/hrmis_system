@@ -13,10 +13,9 @@ class Employee extends Model
         'first_name', 'middle_name', 'last_name', 'gender', 'birthdate', 
         'place_of_birth', 'nationality', 'email', 'phone_number', 
         'emergency_contact_name', 'emergency_contact_phone', 
-        'department_id', 'position_id', 'status'
+        'position_id', 'status', 'photo'
     ];
 
-    public function department() { return $this->belongsTo(Department::class); }
     public function position() { return $this->belongsTo(Position::class); }
     public function addresses() { return $this->hasMany(Address::class); }
     public function attendance() { return $this->hasMany(Attendance::class); }

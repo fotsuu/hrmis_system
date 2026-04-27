@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Employee;
-use App\Models\Department;
 use App\Models\Attendance;
 use Illuminate\Support\Facades\DB;
 
@@ -14,7 +13,6 @@ class AdminController extends Controller
     {
         $stats = [
             'total_employees' => Employee::count(),
-            'total_departments' => Department::count(),
             'regular' => Employee::where('status', 'Regular')->count(),
             'probationary' => Employee::where('status', 'Probationary')->count(),
         ];

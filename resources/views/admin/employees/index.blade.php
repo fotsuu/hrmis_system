@@ -40,7 +40,11 @@
                 <tr style="transition: all 0.2s ease;">
                     <td class="ps-4 py-3">
                         <div class="d-flex align-items-center">
-                            <img src="https://ui-avatars.com/api/?name={{ $employee->first_name }}+{{ $employee->last_name }}&background=2d6a4f&color=fff" class="rounded-circle me-3 shadow-sm" width="45" height="45">
+                            @if($employee->photo)
+                                <img src="{{ asset('storage/' . $employee->photo) }}" class="rounded-circle me-3 shadow-sm border" width="45" height="45" style="object-fit: cover;">
+                            @else
+                                <img src="https://ui-avatars.com/api/?name={{ $employee->first_name }}+{{ $employee->last_name }}&background=2d6a4f&color=fff" class="rounded-circle me-3 shadow-sm" width="45" height="45">
+                            @endif
                             <div>
                                 <h6 class="mb-0 fw-bold text-dark">{{ $employee->first_name }} {{ $employee->last_name }}</h6>
                                 <small class="text-muted">ID: #{{ str_pad($employee->id, 5, '0', STR_PAD_LEFT) }}</small>
