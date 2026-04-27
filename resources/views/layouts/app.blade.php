@@ -2,8 +2,13 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{{ config('app.name', 'HRMIS') }}</title>
+    
+    <!-- PWA Setup -->
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
+    <meta name="theme-color" content="#1b4332">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo.jpg') }}">
     
     <!-- Favicon -->
     <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpg') }}">
@@ -63,6 +68,44 @@
             z-index: 1000;
             box-shadow: 4px 0 10px rgba(0,0,0,0.1);
             overflow: visible !important;
+        }
+
+        /* Bottom Navigation for Mobile */
+        .bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background: white;
+            border-top: 1px solid #eee;
+            z-index: 1500;
+            padding: 10px 0;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+        }
+        .bottom-nav .nav-item {
+            flex: 1;
+            text-align: center;
+            color: #6c757d;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .bottom-nav .nav-item i {
+            font-size: 1.4rem;
+            margin-bottom: 2px;
+        }
+        .bottom-nav .nav-item.active {
+            color: #2d6a4f;
+        }
+        .bottom-nav .nav-item.active i {
+            color: #2d6a4f;
         }
         .sidebar .nav-link {
             color: rgba(255, 255, 255, 0.7);
@@ -199,9 +242,110 @@
             .badge { border: 1px solid #000; color: #000 !important; background: transparent !important; }
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         }
+
+        /* Mobile Optimization */
+        @media (max-width: 991.98px) {
+            .sidebar {
+                left: -280px;
+                z-index: 2000;
+            }
+            body.mobile-sidebar-open .sidebar {
+                left: 0;
+            }
+            .sidebar-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                backdrop-filter: blur(4px);
+                z-index: 1999;
+                display: none;
+                opacity: 0;
+                transition: opacity 0.3s;
+            }
+            body.mobile-sidebar-open .sidebar-overlay {
+                display: block;
+                opacity: 1;
+            }
+            .main-content, .navbar {
+                margin-left: 0 !important;
+                padding: 15px !important;
+            }
+            .navbar {
+                padding: 10px 15px !important;
+            }
+            .breadcrumb, .text-end.me-4.pe-4 {
+                display: none !important;
+            }
+            h3 {
+                font-size: 1.2rem !important;
+            }
+            .sidebar-toggle-inside {
+                display: none !important;
+            }
+            .bottom-nav {
+                display: flex !important;
+            }
+            .main-content {
+                padding-bottom: 90px !important; /* Space for bottom nav */
+            }
+            .navbar .container-fluid {
+                display: flex !important;
+                justify-content: flex-start;
+                align-items: center;
+                position: relative;
+            }
+            .navbar .d-flex.flex-column {
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                width: auto;
+                text-align: center;
+                margin-left: 0 !important;
+            }
+            #mobileSidebarToggle {
+                margin-right: 0 !important;
+            }
+            .navbar .print-hide {
+                display: none !important;
+            }
+            .navbar .ms-3.d-none.d-sm-block {
+                display: none !important;
+            }
+        }
+
+        /* Stack headers on extra small screens */
+        @media (max-width: 575.98px) {
+            .content-header {
+                flex-direction: column;
+                align-items: flex-start !important;
+                gap: 15px;
+            }
+            .content-header .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Table responsiveness across system */
+        .table-responsive {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #eee;
+        }
+        
+        /* Touch target improvements */
+        .btn, .nav-link {
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+        }
     </style>
 </head>
 <body>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- Sidebar -->
     <div class="sidebar">
@@ -263,9 +407,42 @@
         </nav>
     </div>
 
+    <!-- Bottom Navigation (Mobile Only) -->
+    <div class="bottom-nav d-lg-none">
+        <a href="/admin/dashboard" class="nav-item {{ request()->is('admin/dashboard') ? 'active' : '' }}">
+            <i class="bi bi-grid-fill"></i>
+            <span>Dash</span>
+        </a>
+        @if(Auth::user()->role === 'admin')
+        <a href="{{ route('employees.index') }}" class="nav-item {{ request()->is('admin/employees*') ? 'active' : '' }}">
+            <i class="bi bi-people-fill"></i>
+            <span>Staff</span>
+        </a>
+        <a href="{{ route('payroll.index') }}" class="nav-item {{ request()->is('admin/payroll*') ? 'active' : '' }}">
+            <i class="bi bi-cash-stack"></i>
+            <span>Pay</span>
+        </a>
+        <a href="{{ route('attendance.index') }}" class="nav-item {{ request()->is('admin/attendance*') ? 'active' : '' }}">
+            <i class="bi bi-calendar-check-fill"></i>
+            <span>Attend</span>
+        </a>
+        @endif
+        <a href="#" class="nav-item" onclick="event.preventDefault(); document.getElementById('logout-form-mobile').submit();">
+            <i class="bi bi-box-arrow-right text-danger"></i>
+            <span class="text-danger">Exit</span>
+        </a>
+        <form id="logout-form-mobile" action="{{ route('logout') }}" method="POST" class="d-none">
+            @csrf
+        </form>
+    </div>
+
     <!-- Top Navbar (Enterprise UI) -->
     <nav class="navbar navbar-light bg-white sticky-top py-3 border-bottom shadow-sm">
         <div class="container-fluid px-4">
+            <!-- Mobile Menu Button -->
+            <button class="btn btn-light d-lg-none me-3 shadow-sm border" id="mobileSidebarToggle">
+                <i class="bi bi-list fs-4"></i>
+            </button>
             <!-- Left Side: Breadcrumbs & Page Title -->
             <div class="d-flex flex-column">
                 <nav aria-label="breadcrumb">
@@ -335,7 +512,46 @@
         // Update immediately, then every second
         updateClock();
         setInterval(updateClock, 1000);
+
+        // Sidebar Toggle (Desktop)
+        document.getElementById('sidebarToggle').addEventListener('click', () => {
+            document.body.classList.toggle('sidebar-collapsed');
+        });
+
+        // Mobile Sidebar Logic
+        const mobileToggle = document.getElementById('mobileSidebarToggle');
+        const overlay = document.getElementById('sidebarOverlay');
+        const body = document.body;
+
+        const toggleMobileSidebar = () => {
+            body.classList.toggle('mobile-sidebar-open');
+        };
+
+        if(mobileToggle) mobileToggle.addEventListener('click', toggleMobileSidebar);
+        if(overlay) overlay.addEventListener('click', toggleMobileSidebar);
+
+        // Close sidebar when clicking links on mobile
+        document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if(window.innerWidth < 992) {
+                    body.classList.remove('mobile-sidebar-open');
+                }
+            });
+        });
     </script>
     @stack('scripts')
+
+    <!-- PWA Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').then(registration => {
+                    console.log('PWA ServiceWorker registered successfully with scope: ', registration.scope);
+                }).catch(err => {
+                    console.log('PWA ServiceWorker registration failed: ', err);
+                });
+            });
+        }
+    </script>
 </body>
 </html>

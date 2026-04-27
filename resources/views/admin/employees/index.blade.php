@@ -3,7 +3,7 @@
 @section('page-title', 'Employee Management')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center mb-4 content-header">
     <h4 class="fw-bold mb-0">Total Employees: {{ $employees->count() }}</h4>
     <a href="{{ route('employees.create') }}" class="btn btn-primary">
         <i class="bi bi-person-plus-fill me-2"></i> Add New Employee

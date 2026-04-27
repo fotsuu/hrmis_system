@@ -3,7 +3,7 @@
 @section('page-title', 'Payroll Management')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center mb-4 content-header">
     <h4 class="fw-bold mb-0">Payroll Period: {{ \Carbon\Carbon::parse($currentMonth)->format('F Y') }}</h4>
     <div class="d-flex gap-2">
         <a href="{{ route('payroll.report') }}" class="btn btn-outline-success border-0">
